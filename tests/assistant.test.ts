@@ -72,3 +72,28 @@ test('provider quota errors stay understandable', async () => {
   assert.match(raw, /quota/)
   assert.equal(raw.includes('raw upstream'), false)
 })
+test('image quota falls back to a safe, labeled Gemini vector composition', async () => {
+  process.env.GEMINI_API_KEY = 'private-test-key'
+  let calls = 0
+  const composition = { background: '#0c0e0a', caption: 'An abstract garden.', shapes: Array.from({ length: 4 }, (_, index) => ({ kind: 'circle', x: 100 + index * 170, y: 400, width: 100, height: 100, fill: '#c8e68c', opacity: .8, rotation: 0 })) }
+  globalThis.fetch = async () => { calls++; return calls === 1 ? new Response('upstream quota', { status: 429 }) : Response.json({ candidates: [{ content: { parts: [{ text: JSON.stringify(composition) }] } }] }) }
+  const response = await POST(request({ mode: 'image', prompt: 'An abstract garden at dusk' }))
+  const data = await response.json()
+  assert.equal(response.status, 200)
+  assert.equal(data.kind, 'vector')
+  assert.match(data.image, /^data:image\/svg\+xml;charset=utf-8,/)
+  assert.equal(data.caption, 'An abstract garden.')
+  assert.equal(data.image.includes('upstream quota'), false)
+  assert.equal(calls, 2)
+})
+test('exhausted Gemini quota leaves a local visual fallback', async () => {
+  process.env.GEMINI_API_KEY = 'private-test-key'
+  let calls = 0
+  globalThis.fetch = async () => { calls++; return new Response('upstream quota', { status: 429 }) }
+  const response = await POST(request({ mode: 'image', prompt: 'A mountain landscape in lime and charcoal' }))
+  const data = await response.json()
+  assert.equal(response.status, 200)
+  assert.equal(data.kind, 'local-vector')
+  assert.match(data.image, /^data:image\/svg\+xml;charset=utf-8,/)
+  assert.equal(calls, 1) // The image circuit breaker skips repeated image-model attempts.
+})
