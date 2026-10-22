@@ -5,7 +5,7 @@ import { assistantModel, generate, visibleText } from '@/lib/assistant/gemini'
 import { declarations, runTool, type Flight } from '@/lib/assistant/tools'
 import { generateVector } from '@/lib/assistant/vector'
 
-export const maxDuration = 60
+export const maxDuration = 300
 const media = z.object({ mime: z.enum(['image/jpeg', 'image/png', 'image/webp', 'audio/webm', 'audio/wav', 'audio/mpeg', 'audio/mp3', 'audio/ogg', 'audio/mp4']), data: z.string().regex(/^[A-Za-z0-9+/]+={0,2}$/).max(1_650_000) })
 const history = z.array(z.object({ role: z.enum(['user', 'model']), text: z.string().trim().min(1).max(2_000) })).max(8)
 const schema = z.discriminatedUnion('mode', [
@@ -50,7 +50,7 @@ export async function POST(request: Request) {
         if (!['image/png', 'image/jpeg', 'image/webp'].includes(mime) || typeof image !== 'string' || image.length > 3_000_000) throw new RagError('The image could not be generated at a displayable size. Try a simpler prompt.', 502)
         return json({ image: `data:${mime};base64,${image}`, prompt: input.prompt, kind: 'raster' })
       } catch (error) {
-        if (!(error instanceof RagError) || !(error.status === 429 || /cannot access|model is unavailable/i.test(error.message))) throw error
+        if (!(error instanceof RagError) || !(error.status === 429 || error.upstreamStatus === 404 || (error.upstreamStatus !== undefined && error.upstreamStatus >= 500) || /cannot access|model is unavailable/i.test(error.message))) throw error
         imageModelUnavailableUntil = Date.now() + 10 * 60_000
         return json({ ...await generateVector(input.prompt, request.signal), prompt: input.prompt })
       }

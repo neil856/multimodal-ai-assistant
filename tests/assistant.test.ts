@@ -97,3 +97,17 @@ test('exhausted Gemini quota leaves a local visual fallback', async () => {
   assert.match(data.image, /^data:image\/svg\+xml;charset=utf-8,/)
   assert.equal(calls, 1) // The image circuit breaker skips repeated image-model attempts.
 })
+
+test('chat recovers from an unavailable shared model using the fallback', async () => {
+  process.env.GEMINI_API_KEY = 'private-test-key'
+  const urls: string[] = []
+  globalThis.fetch = async url => {
+    urls.push(String(url))
+    return urls.length < 3 ? new Response('busy', { status: 503 }) : Response.json({ candidates: [{ content: { parts: [{ text: 'Gemini chat is working.' }] } }] })
+  }
+  const response = await POST(request({ mode: 'chat', message: 'Hello Gemini', history: [] }))
+  assert.equal(response.status, 200)
+  assert.equal((await response.json()).answer, 'Gemini chat is working.')
+  assert.equal(urls.length, 3)
+  assert.notEqual(urls[0], urls[2])
+})
