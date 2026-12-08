@@ -2,7 +2,7 @@
 
 Chat, transcribe a voice prompt, understand or generate images and explore Gemini tool calls in a fictional flight workflow.
 
-**[Live demo](https://multimodal-ai-assistant.vercel.app)** · [Portfolio case study](https://palashverma.tech/projects/multimodal-ai-assistant) · [All projects](https://palashverma.tech)
+**[Live demo](https://multimodal-ai-assistant-psi.vercel.app)** · [Portfolio case study](https://palashverma.tech/projects/multimodal-ai-assistant) · [All projects](https://palashverma.tech)
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js) ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white) ![Gemini](https://img.shields.io/badge/Gemini-API-8E75B2?logo=googlegemini&logoColor=white) ![License: MIT](https://img.shields.io/badge/License-MIT-lime.svg)
 

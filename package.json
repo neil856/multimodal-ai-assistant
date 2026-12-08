@@ -42,7 +42,7 @@
     "type": "git",
     "url": "https://github.com/neil856/multimodal-ai-assistant"
   },
-  "homepage": "https://multimodal-ai-assistant.vercel.app",
+  "homepage": "https://multimodal-ai-assistant-psi.vercel.app",
   "engines": {
     "node": ">=24"
   }
